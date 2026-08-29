@@ -1,0 +1,2480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Museum Platform - AR & AI Simulation</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"
+        crossorigin>
+    </script>
+
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"
+        crossorigin>
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0b0f19;
+            color: #f3f4f6;
+            overflow-x: hidden;
+        }
+
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #111827;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4b5563;
+        }
+
+        .glow-blue {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.15);
+        }
+
+        .glow-purple {
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.15);
+        }
+
+        .glow-emerald {
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.15);
+        }
+
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.95);
+                opacity: 0.8;
+            }
+
+            50% {
+                transform: scale(1.1);
+                opacity: 0.4;
+            }
+
+            100% {
+                transform: scale(0.95);
+                opacity: 0.8;
+            }
+        }
+
+        .ring-pulse {
+            animation: pulse-ring 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen p-2 md:p-6 flex flex-col justify-start">
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+
+        const { useState, useEffect } = React;
+
+        /*
+        ==========================================
+        ICONS
+        ==========================================
+        */
+
+        const Icons = {
+
+            Map: () => (
+                <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"
+                    />
+                </svg>
+            ),
+
+            Compass: () => (
+                <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
+                    />
+                </svg>
+            ),
+
+            Award: () => (
+                <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"
+                    />
+                </svg>
+            ),
+
+            Cpu: () => (
+                <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"
+                    />
+                </svg>
+            ),
+
+            Sparkles: () => (
+                <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"
+                    />
+                </svg>
+            ),
+
+            Camera: () => (
+                <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"
+                    />
+
+                    <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"
+                    />
+                </svg>
+            ),
+
+            Admin: () => (
+                <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                    />
+                </svg>
+            )
+        };
+
+
+        /*
+        ==========================================
+        QUEST DATA
+        ==========================================
+        */
+
+        const QUESTS_DATA = [
+
+            {
+                id: 'egypt',
+
+                title: 'The Lost Pharaoh Quest',
+
+                emoji: '🏺',
+
+                difficulty: 'Medium',
+
+                themeColor: 'from-amber-500 to-yellow-600',
+
+                colorCode: '#f59e0b',
+
+                description:
+                    'Unlock mysteries of the sands, decipher sacred glyphs, and unearth structural treasures.',
+
+                badges: [
+                    'Sands Cryptographer 🐪',
+                    'Ankh Protector ☥'
+                ],
+
+                exhibits: [
+
+                    {
+                        id: 'exhibit-rosetta',
+                        name: 'Rosetta Decoder Stone',
+                        description: 'Cracking classical scripts.',
+                        icon: '🪨'
+                    },
+
+                    {
+                        id: 'exhibit-mummy',
+                        name: 'Sarcophagus of Tut',
+                        description: 'Scanning nested gold casings.',
+                        icon: '⚱️'
+                    },
+
+                    {
+                        id: 'exhibit-anubis',
+                        name: 'Anubis Sentinel Tomb',
+                        description: 'Measuring ritual protection arrays.',
+                        icon: '🐺'
+                    }
+                ]
+            },
+
+            {
+                id: 'space',
+
+                title: 'Deep Space Explorer',
+
+                emoji: '🚀',
+
+                difficulty: 'Hard',
+
+                themeColor: 'from-blue-600 to-indigo-700',
+
+                colorCode: '#3b82f6',
+
+                description:
+                    'Solve trajectory matrices, align satellites, and chart stellar constellations.',
+
+                badges: [
+                    'Stellar Cartographer 🌌',
+                    'Gravity Master ☄️'
+                ],
+
+                exhibits: [
+
+                    {
+                        id: 'exhibit-apollo',
+                        name: 'Apollo Lander Module',
+                        description: 'Recalculating atmospheric entry trajectories.',
+                        icon: '🚀'
+                    },
+
+                    {
+                        id: 'exhibit-hubble',
+                        name: 'Deep Hubble Array',
+                        description: 'Filtering ambient cosmological radiation.',
+                        icon: '🔭'
+                    },
+
+                    {
+                        id: 'exhibit-meteor',
+                        name: 'Chicxulub Asteroid Fragment',
+                        description: 'Assessing high impact carbon densities.',
+                        icon: '☄️'
+                    }
+                ]
+            },
+
+            {
+                id: 'art',
+
+                title: 'Renaissance Codebreaker',
+
+                emoji: '🎨',
+
+                difficulty: 'Easy',
+
+                themeColor: 'from-purple-600 to-pink-600',
+
+                colorCode: '#a855f7',
+
+                description:
+                    'Identify authentic geometric canvas alignments, brush layers, and hidden codes.',
+
+                badges: [
+                    'Master Art Restorer 🖌️',
+                    'Symmetry Alchemist 🧪'
+                ],
+
+                exhibits: [
+
+                    {
+                        id: 'exhibit-monalisa',
+                        name: 'The Mona Lisa Canvas',
+                        description: 'Reading multi-layered pigment scans.',
+                        icon: '🖼️'
+                    },
+
+                    {
+                        id: 'exhibit-flying',
+                        name: 'Leonardo Flying Device',
+                        description: 'Analyzing aerodynamics of raw canvas frames.',
+                        icon: '✈️'
+                    },
+
+                    {
+                        id: 'exhibit-david',
+                        name: 'Michelangelo David Cast',
+                        description: 'Evaluating pristine structural fracture lines.',
+                        icon: '🗿'
+                    }
+                ]
+            }
+        ];
+
+
+        /*
+        ==========================================
+        MAIN APP
+        ==========================================
+        */
+
+        function App() {
+
+            const [currentTheme, setCurrentTheme] = useState(null);
+
+            const [selectedThemeId, setSelectedThemeId] =
+                useState('egypt');
+
+            const [visitorName, setVisitorName] =
+                useState('Alex Carter');
+
+            const [registrationDone, setRegistrationDone] =
+                useState(false);
+
+            const [visitorXP, setVisitorXP] =
+                useState(120);
+
+            const [unlockedBadges, setUnlockedBadges] =
+                useState([]);
+
+            const [activeTab, setActiveTab] =
+                useState('radar');
+
+            const [detectedBeacon, setDetectedBeacon] =
+                useState(null);
+
+            const [visitedHistory, setVisitedHistory] =
+                useState([]);
+
+            const [scannedIntensity, setScannedIntensity] =
+                useState(0);
+
+            const [autoScanEnabled, setAutoScanEnabled] =
+                useState(true);
+
+            const [egyptSelectedGlyph, setEgyptSelectedGlyph] =
+                useState(null);
+
+            const [spaceSliderVal, setSpaceSliderVal] =
+                useState(20);
+
+            const [brushClearingPercent, setBrushClearingPercent] =
+                useState(0);
+
+            const [isDrawingBrush, setIsDrawingBrush] =
+                useState(false);
+
+            const [canvasRef] =
+                useState(React.createRef());
+
+            const [aiMessages, setAiMessages] =
+                useState([
+                    {
+                        sender: 'AI Docent',
+                        text:
+                            "Hello! I am your AI-Personalized Guide. I'll recommend specialized challenges based on your movement pacing and interests. Choose your tour route to start!",
+                        time: 'Just Now'
+                    }
+                ]);
+
+            const [userInput, setUserInput] =
+                useState('');
+
+            const [isAiThinking, setIsAiThinking] =
+                useState(false);
+
+            const [adminLogs, setAdminLogs] =
+                useState([
+                    {
+                        id: 1,
+                        type: 'info',
+                        text: 'BLE Beacons online. Initialized 9 mesh grids.',
+                        time: '21:00'
+                    },
+                    {
+                        id: 2,
+                        type: 'ai',
+                        text: 'AI Engine initialized neural tracking sequence.',
+                        time: '21:02'
+                    },
+                    {
+                        id: 3,
+                        type: 'user',
+                        text: 'New visitor session established: Guest #3498.',
+                        time: '21:04'
+                    }
+                ]);
+
+            const [viewMode, setViewMode] =
+                useState('split');
+
+
+            /*
+            ==========================================
+            CELEBRATION
+            ==========================================
+            */
+
+            const triggerCelebration = () => {
+
+                confetti({
+                    particleCount: 150,
+                    spread: 80,
+                    origin: {
+                        y: 0.8
+                    },
+                    colors: [
+                        '#3b82f6',
+                        '#10b981',
+                        '#f59e0b',
+                        '#8b5cf6'
+                    ]
+                });
+            };
+
+
+            /*
+            ==========================================
+            ADMIN LOG
+            ==========================================
+            */
+
+            const addAdminLog = (
+                text,
+                type = 'info'
+            ) => {
+
+                const now = new Date();
+
+                const timeString =
+                    `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+
+                setAdminLogs(prev => [
+                    {
+                        id: Date.now(),
+                        type,
+                        text,
+                        time: timeString
+                    },
+                    ...prev.slice(0, 19)
+                ]);
+            };
+
+
+            /*
+            ==========================================
+            REGISTRATION
+            ==========================================
+            */
+
+            const handleRegistration = (themeId) => {
+
+                const selectedQuest =
+                    QUESTS_DATA.find(
+                        q => q.id === themeId
+                    );
+
+                setCurrentTheme(selectedQuest);
+
+                setRegistrationDone(true);
+
+                addAdminLog(
+                    `Visitor ${visitorName} registered on track: "${selectedQuest.title}"`,
+                    'user'
+                );
+
+                setAiMessages(prev => [
+                    ...prev,
+                    {
+                        sender: 'AI Docent',
+                        text:
+                            `Excellent choice! You've locked in the "${selectedQuest.title}". Move into the gallery. Your physical coordinates will sync with nearby beacons automatically!`,
+                        time: 'Just Now'
+                    }
+                ]);
+            };
+
+
+            /*
+            ==========================================
+            BEACON SIMULATION
+            ==========================================
+            */
+
+            const simulateBeaconProximity = (exhibit) => {
+
+                if (!registrationDone) {
+
+                    addAdminLog(
+                        'Proximity rejected: Visitor not registered yet.',
+                        'warn'
+                    );
+
+                    return;
+                }
+
+                setDetectedBeacon(exhibit);
+
+                setScannedIntensity(92);
+
+                addAdminLog(
+                    `BLE Beacon synced at [${exhibit.name}] with RSSI -54dBm (Strong)`,
+                    'beacon'
+                );
+
+                setActiveTab('ar');
+
+                setIsAiThinking(true);
+
+                setTimeout(() => {
+
+                    const aiRecText =
+                        `I detect you are approaching the ${exhibit.name}. I have calibrated the local AR scanner. Unlocking interactive challenge...`;
+
+                    setAiMessages(prev => [
+                        ...prev,
+                        {
+                            sender: 'AI Docent',
+                            text: aiRecText,
+                            time: 'Just Now'
+                        }
+                    ]);
+
+                    setIsAiThinking(false);
+
+                    addAdminLog(
+                        `AI Dynamic Path Tuning: Calibrated challenge for "${exhibit.name}"`,
+                        'ai'
+                    );
+
+                }, 800);
+            };
+
+
+            /*
+            ==========================================
+            COMPLETE AR CHALLENGE
+            ==========================================
+            */
+
+            const handleCompleteARChallenge = () => {
+
+                if (!detectedBeacon) return;
+
+                const quest = currentTheme;
+
+                const pointsReward = 150;
+
+                setVisitorXP(
+                    prev => prev + pointsReward
+                );
+
+                const nextHistory =
+                    visitedHistory.includes(detectedBeacon.id)
+                        ? visitedHistory
+                        : [...visitedHistory, detectedBeacon.id];
+
+                setVisitedHistory(nextHistory);
+
+                let unlockedBadgeName = '';
+
+                let updatedBadges =
+                    [...unlockedBadges];
+
+                if (
+                    nextHistory.length === 1 &&
+                    !unlockedBadges.includes(quest.badges[0])
+                ) {
+
+                    unlockedBadgeName =
+                        quest.badges[0];
+
+                    updatedBadges.push(
+                        unlockedBadgeName
+                    );
+
+                } else if (
+                    nextHistory.length === quest.exhibits.length &&
+                    !unlockedBadges.includes(quest.badges[1])
+                ) {
+
+                    unlockedBadgeName =
+                        quest.badges[1];
+
+                    updatedBadges.push(
+                        unlockedBadgeName
+                    );
+                }
+
+                setUnlockedBadges(
+                    updatedBadges
+                );
+
+                triggerCelebration();
+
+                addAdminLog(
+                    `AR puzzle resolved for "${detectedBeacon.name}". Reward: +${pointsReward} XP`,
+                    'user'
+                );
+
+                if (unlockedBadgeName) {
+
+                    addAdminLog(
+                        `Badge Awarded: "${unlockedBadgeName}" to ${visitorName}`,
+                        'badge'
+                    );
+                }
+
+                setIsAiThinking(true);
+
+                setTimeout(() => {
+
+                    let nextSuggestion =
+                        'Look around the gallery for other beacon frequencies.';
+
+                    const unvisited =
+                        quest.exhibits.filter(
+                            ex => !nextHistory.includes(ex.id)
+                        );
+
+                    if (unvisited.length > 0) {
+
+                        nextSuggestion =
+                            `Based on your speed, I suggest navigating immediately towards the ${unvisited[0].name}.`;
+
+                    } else {
+
+                        nextSuggestion =
+                            'Incredible! You have completed all nodes on this quest. Visit the Admin counter to retrieve your physical prize.';
+                    }
+
+                    setAiMessages(prev => [
+                        ...prev,
+                        {
+                            sender: 'AI Docent',
+                            text:
+                                `Superb! You solved the spatial riddle for ${detectedBeacon.name}. I've credited you ${pointsReward} XP. ${nextSuggestion}`,
+                            time: 'Just Now'
+                        }
+                    ]);
+
+                    setIsAiThinking(false);
+
+                }, 1000);
+
+                setDetectedBeacon(null);
+
+                setScannedIntensity(0);
+
+                setActiveTab('radar');
+            };
+
+
+            /*
+            ==========================================
+            AI CHAT
+            ==========================================
+            */
+
+            const handleSendMessage = (e) => {
+
+                e.preventDefault();
+
+                if (!userInput.trim()) return;
+
+                const userMsg = userInput;
+
+                setAiMessages(prev => [
+                    ...prev,
+                    {
+                        sender: 'User',
+                        text: userMsg,
+                        time: 'Just Now'
+                    }
+                ]);
+
+                setUserInput('');
+
+                setIsAiThinking(true);
+
+                addAdminLog(
+                    `Natural Language Query: "${userMsg}"`,
+                    'user'
+                );
+
+                setTimeout(() => {
+
+                    let aiReplyText =
+                        'I can analyze exhibit details once you are in close range. Try walking up to one of the exhibits on your map!';
+
+                    if (
+                        userMsg.toLowerCase().includes('score') ||
+                        userMsg.toLowerCase().includes('points') ||
+                        userMsg.toLowerCase().includes('xp')
+                    ) {
+
+                        aiReplyText =
+                            `You currently have ${visitorXP} Experience Points (XP) and have earned ${unlockedBadges.length} special digital tokens.`;
+
+                    } else if (
+                        userMsg.toLowerCase().includes('help') ||
+                        userMsg.toLowerCase().includes('next')
+                    ) {
+
+                        if (currentTheme) {
+
+                            const completedCount =
+                                visitedHistory.length;
+
+                            const totalCount =
+                                currentTheme.exhibits.length;
+
+                            aiReplyText =
+                                `You are on the "${currentTheme.title}" track. You've cleared ${completedCount}/${totalCount} nodes. Approach the glowing pins on your radar to progress!`;
+
+                        } else {
+
+                            aiReplyText =
+                                'Please pick an educational quest theme in the Registration menu to begin tracking your physical locations!';
+                        }
+
+                    } else if (currentTheme) {
+
+                        aiReplyText =
+                            `Regarding your inquiry on the "${currentTheme.title}" quest: The AI engine tracks physical parameters using the live beacons. Keep scanning to explore hidden lore.`;
+                    }
+
+                    setAiMessages(prev => [
+                        ...prev,
+                        {
+                            sender: 'AI Docent',
+                            text: aiReplyText,
+                            time: 'Just Now'
+                        }
+                    ]);
+
+                    setIsAiThinking(false);
+
+                    addAdminLog(
+                        'AI Reply: Delivered context-aware response regarding museum coordinates.',
+                        'ai'
+                    );
+
+                }, 1000);
+            };
+
+
+            /*
+            ==========================================
+            CANVAS INTERACTION
+            ==========================================
+            */
+
+            const handleCanvasInteraction = (e) => {
+
+                if (
+                    currentTheme?.id !== 'art' ||
+                    !detectedBeacon
+                ) {
+                    return;
+                }
+
+                const canvas =
+                    canvasRef.current;
+
+                if (!canvas) return;
+
+                const ctx =
+                    canvas.getContext('2d');
+
+                const rect =
+                    canvas.getBoundingClientRect();
+
+                const clientX =
+                    e.clientX ||
+                    e.touches?.[0]?.clientX;
+
+                const clientY =
+                    e.clientY ||
+                    e.touches?.[0]?.clientY;
+
+                const x =
+                    clientX - rect.left;
+
+                const y =
+                    clientY - rect.top;
+
+                if (isDrawingBrush) {
+
+                    ctx.globalCompositeOperation =
+                        'destination-out';
+
+                    ctx.beginPath();
+
+                    ctx.arc(
+                        x,
+                        y,
+                        22,
+                        0,
+                        Math.PI * 2
+                    );
+
+                    ctx.fill();
+
+                    setBrushClearingPercent(
+                        prev =>
+                            Math.min(
+                                prev + 0.8,
+                                100
+                            )
+                    );
+                }
+            };
+
+
+            /*
+            ==========================================
+            CANVAS INITIALIZATION
+            ==========================================
+            */
+
+            useEffect(() => {
+
+                if (
+                    detectedBeacon &&
+                    currentTheme?.id === 'art' &&
+                    activeTab === 'ar'
+                ) {
+
+                    const timer =
+                        setTimeout(() => {
+
+                            const canvas =
+                                canvasRef.current;
+
+                            if (canvas) {
+
+                                const ctx =
+                                    canvas.getContext('2d');
+
+                                ctx.globalCompositeOperation =
+                                    'source-over';
+
+                                ctx.fillStyle =
+                                    '#4b5563';
+
+                                ctx.fillRect(
+                                    0,
+                                    0,
+                                    canvas.width,
+                                    canvas.height
+                                );
+
+                                ctx.fillStyle =
+                                    '#374151';
+
+                                for (
+                                    let i = 0;
+                                    i < 40;
+                                    i++
+                                ) {
+
+                                    ctx.fillRect(
+                                        Math.random() * canvas.width,
+                                        Math.random() * canvas.height,
+                                        4,
+                                        4
+                                    );
+                                }
+
+                                setBrushClearingPercent(0);
+                            }
+
+                        }, 100);
+
+                    return () =>
+                        clearTimeout(timer);
+                }
+
+            }, [
+                detectedBeacon,
+                activeTab,
+                currentTheme
+            ]);
+
+
+            /*
+            ==========================================
+            RENDER
+            ==========================================
+            */
+
+            return (
+
+                <div className="max-w-7xl mx-auto w-full flex flex-col min-h-screen">
+
+
+                    {/* HEADER */}
+
+                    <header className="flex flex-col md:flex-row justify-between items-center bg-gray-900 border-b border-gray-800 p-4 rounded-xl mb-6 shadow-2xl gap-4">
+
+                        <div className="flex items-center gap-3">
+
+                            <div className="bg-gradient-to-tr from-blue-500 to-indigo-600 p-2 rounded-lg text-white font-bold text-xl">
+                                🏛️
+                            </div>
+
+                            <div>
+
+                                <h1 className="text-xl md:text-2xl font-bold tracking-tight bg-gradient-to-r from-blue-400 via-indigo-200 to-emerald-400 bg-clip-text text-transparent">
+                                    SMART MUSEUM PLATFORM
+                                </h1>
+
+                                <p className="text-xs text-gray-400">
+                                    Advanced BLE Location Tracking & Interactive AR Quests
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        {/* VIEW MODE */}
+
+                        <div className="flex bg-gray-950 p-1.5 rounded-lg border border-gray-800 text-xs">
+
+                            <button
+                                onClick={() =>
+                                    setViewMode('split')
+                                }
+                                className={`px-3 py-1.5 rounded-md font-semibold transition ${
+                                    viewMode === 'split'
+                                        ? 'bg-blue-600 text-white shadow'
+                                        : 'text-gray-400 hover:text-white'
+                                }`}
+                            >
+                                Dual View (Desktop)
+                            </button>
+
+                            <button
+                                onClick={() =>
+                                    setViewMode('mobile-only')
+                                }
+                                className={`px-3 py-1.5 rounded-md font-semibold transition ${
+                                    viewMode === 'mobile-only'
+                                        ? 'bg-blue-600 text-white shadow'
+                                        : 'text-gray-400 hover:text-white'
+                                }`}
+                            >
+                                Mobile App
+                            </button>
+
+                            <button
+                                onClick={() =>
+                                    setViewMode('admin-only')
+                                }
+                                className={`px-3 py-1.5 rounded-md font-semibold transition ${
+                                    viewMode === 'admin-only'
+                                        ? 'bg-blue-600 text-white shadow'
+                                        : 'text-gray-400 hover:text-white'
+                                }`}
+                            >
+                                Cloud Dashboard
+                            </button>
+
+                        </div>
+
+                    </header>
+
+
+                    {/* MAIN WORKSPACE */}
+
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start flex-1">
+
+
+                        {/* MOBILE APP */}
+
+                        <div
+                            className={`lg:col-span-5 flex justify-center ${
+                                viewMode === 'admin-only'
+                                    ? 'hidden'
+                                    : 'block'
+                            }`}
+                        >
+
+                            <div className="w-full max-w-[390px] bg-[#0c0f1d] border-4 border-gray-800 rounded-[40px] overflow-hidden shadow-2xl relative flex flex-col glow-blue min-h-[760px]">
+
+
+                                {/* PHONE STATUS BAR */}
+
+                                <div className="bg-gray-950 h-8 flex justify-between items-center px-6 relative border-b border-gray-900">
+
+                                    <span className="text-xs font-mono text-gray-400">
+                                        9:41
+                                    </span>
+
+                                    <div className="absolute top-1 left-1/2 -translate-x-1/2 w-28 h-4 bg-gray-900 rounded-b-xl border border-gray-800"></div>
+
+                                    <span className="text-xs font-mono text-gray-400">
+                                        100%
+                                    </span>
+
+                                </div>
+
+
+                                {/* REGISTRATION */}
+
+                                {!registrationDone ? (
+
+                                    <div className="flex-1 p-6 flex flex-col justify-between text-gray-100">
+
+                                        <div>
+
+                                            <div className="text-center mt-4 mb-6">
+
+                                                <span className="text-4xl">
+                                                    🏛️
+                                                </span>
+
+                                                <h2 className="text-xl font-extrabold mt-2 text-blue-400">
+                                                    Visitor Check-In
+                                                </h2>
+
+                                                <p className="text-xs text-gray-400 mt-1">
+                                                    Unlock AI tours & AR rewards
+                                                </p>
+
+                                            </div>
+
+
+                                            {/* NAME */}
+
+                                            <div className="mb-6">
+
+                                                <label className="block text-xs font-semibold text-gray-300 mb-1">
+                                                    VISITOR NAME
+                                                </label>
+
+                                                <input
+                                                    type="text"
+                                                    value={visitorName}
+                                                    onChange={e =>
+                                                        setVisitorName(e.target.value)
+                                                    }
+                                                    className="w-full bg-gray-900 border border-gray-800 rounded-lg p-3 text-sm text-white focus:outline-none focus:border-blue-500"
+                                                    placeholder="Enter name..."
+                                                />
+
+                                            </div>
+
+
+                                            {/* QUEST SELECTION */}
+
+                                            <div className="mb-4">
+
+                                                <label className="block text-xs font-semibold text-gray-300 mb-2">
+                                                    CHOOSE QUEST ADVENTURE
+                                                </label>
+
+                                                <div className="space-y-3">
+
+                                                    {QUESTS_DATA.map(
+                                                        quest => (
+
+                                                            <button
+                                                                key={quest.id}
+                                                                onClick={() =>
+                                                                    setSelectedThemeId(
+                                                                        quest.id
+                                                                    )
+                                                                }
+                                                                className={`w-full flex items-start gap-3 p-3 rounded-xl border text-left transition duration-200 ${
+                                                                    selectedThemeId === quest.id
+                                                                        ? 'bg-gray-900 border-blue-500'
+                                                                        : 'bg-gray-950 border-gray-800 hover:border-gray-700'
+                                                                }`}
+                                                            >
+
+                                                                <span className="text-2xl mt-1">
+                                                                    {quest.emoji}
+                                                                </span>
+
+                                                                <div>
+
+                                                                    <div className="flex items-center gap-2">
+
+                                                                        <span className="font-bold text-sm text-white">
+                                                                            {quest.title}
+                                                                        </span>
+
+                                                                        <span className="text-[10px] bg-gray-800 text-gray-300 px-1.5 py-0.5 rounded uppercase font-bold">
+                                                                            {quest.difficulty}
+                                                                        </span>
+
+                                                                    </div>
+
+                                                                    <p className="text-xs text-gray-400 mt-0.5 line-clamp-2">
+                                                                        {quest.description}
+                                                                    </p>
+
+                                                                </div>
+
+                                                            </button>
+
+                                                        )
+                                                    )}
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+
+                                        <button
+                                            onClick={() =>
+                                                handleRegistration(
+                                                    selectedThemeId
+                                                )
+                                            }
+                                            className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3.5 rounded-xl transition shadow-lg mt-4 active:scale-95"
+                                        >
+                                            Activate Digital Ticket
+                                        </button>
+
+                                    </div>
+
+                                ) : (
+
+                                    /* REGISTERED MOBILE VIEW */
+
+                                    <div className="flex-1 flex flex-col justify-between overflow-hidden">
+
+
+                                        {/* MOBILE HUD */}
+
+                                        <div className="bg-gray-950 p-3.5 border-b border-gray-900 flex justify-between items-center shrink-0">
+
+                                            <div className="flex items-center gap-2">
+
+                                                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-600 flex items-center justify-center text-xs font-bold text-white uppercase border border-blue-400 shadow">
+
+                                                    {visitorName.substring(0, 2)}
+
+                                                </div>
+
+                                                <div>
+
+                                                    <p className="text-[10px] text-gray-400 font-semibold tracking-wider uppercase">
+                                                        Active Explorer
+                                                    </p>
+
+                                                    <p className="text-xs font-bold text-white truncate max-w-[110px]">
+                                                        {visitorName}
+                                                    </p>
+
+                                                </div>
+
+                                            </div>
+
+                                            <div className="bg-gray-900 border border-gray-800 px-3 py-1 rounded-full text-right flex items-center gap-1.5">
+
+                                                <span className="text-xs">
+                                                    ⚡
+                                                </span>
+
+                                                <span className="font-mono text-sm font-bold text-amber-400">
+                                                    {visitorXP}
+                                                    <span className="text-[10px] text-gray-400 font-sans">
+                                                        {' '}XP
+                                                    </span>
+                                                </span>
+
+                                            </div>
+
+                                        </div>
+
+
+                                        {/* TAB BODY */}
+
+                                        <div className="flex-1 overflow-y-auto p-4 flex flex-col justify-between">
+
+
+                                            {/* RADAR */}
+
+                                            {activeTab === 'radar' && (
+
+                                                <div className="flex flex-col h-full justify-between">
+
+                                                    <div>
+
+                                                        <div className="flex justify-between items-center mb-2">
+
+                                                            <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
+
+                                                                <Icons.Compass />
+
+                                                                Live GPS Beacon Map
+
+                                                            </h3>
+
+                                                            <span className="text-[10px] bg-emerald-950 text-emerald-400 px-2 py-0.5 rounded-full font-bold uppercase animate-pulse">
+                                                                Scanning On
+                                                            </span>
+
+                                                        </div>
+
+                                                        <p className="text-xs text-gray-400 mb-3">
+                                                            Approach a physical exhibit marker on the floor plan below to simulate hardware BLE Beacon detection!
+                                                        </p>
+
+
+                                                        {/* RADAR */}
+
+                                                        <div className="relative w-full aspect-square bg-gray-950 border border-gray-800 rounded-2xl overflow-hidden mb-4 flex items-center justify-center">
+
+                                                            <div className="absolute w-[80%] aspect-square border border-dashed border-gray-900 rounded-full ring-pulse"></div>
+
+                                                            <div className="absolute w-[50%] aspect-square border border-dashed border-gray-900 rounded-full"></div>
+
+                                                            <div className="absolute w-[20%] aspect-square border border-dashed border-gray-900 rounded-full"></div>
+
+
+                                                            {/* USER */}
+
+                                                            <div className="absolute z-10 w-4 h-4 bg-blue-500 rounded-full border-2 border-white flex items-center justify-center shadow-lg">
+
+                                                                <span className="w-1.5 h-1.5 bg-white rounded-full animate-ping"></span>
+
+                                                            </div>
+
+
+                                                            {/* EXHIBITS */}
+
+                                                            {currentTheme.exhibits.map(
+                                                                (exhibit, idx) => {
+
+                                                                    const coords = [
+
+                                                                        {
+                                                                            top: '15%',
+                                                                            left: '30%'
+                                                                        },
+
+                                                                        {
+                                                                            top: '45%',
+                                                                            left: '75%'
+                                                                        },
+
+                                                                        {
+                                                                            top: '75%',
+                                                                            left: '25%'
+                                                                        }
+
+                                                                    ];
+
+                                                                    const isVisited =
+                                                                        visitedHistory.includes(
+                                                                            exhibit.id
+                                                                        );
+
+                                                                    const isScanningCurrent =
+                                                                        detectedBeacon?.id ===
+                                                                        exhibit.id;
+
+                                                                    return (
+
+                                                                        <button
+                                                                            key={exhibit.id}
+                                                                            onClick={() =>
+                                                                                simulateBeaconProximity(
+                                                                                    exhibit
+                                                                                )
+                                                                            }
+                                                                            style={{
+                                                                                top: coords[idx].top,
+                                                                                left: coords[idx].left
+                                                                            }}
+                                                                            className="absolute group z-20 flex flex-col items-center -translate-x-1/2 -translate-y-1/2"
+                                                                        >
+
+                                                                            <div
+                                                                                className={`p-2 rounded-xl border flex items-center justify-center transition-all duration-300 relative ${
+                                                                                    isVisited
+                                                                                        ? 'bg-emerald-950 border-emerald-500 text-emerald-400 scale-90'
+                                                                                        : isScanningCurrent
+                                                                                            ? 'bg-blue-600 border-white text-white scale-110 shadow-lg glow-blue ring-4 ring-blue-500/30'
+                                                                                            : 'bg-gray-900 border-gray-800 text-gray-300 hover:border-gray-600'
+                                                                                }`}
+                                                                            >
+
+                                                                                <span className="text-base">
+                                                                                    {exhibit.icon}
+                                                                                </span>
+
+                                                                                {!isVisited && (
+
+                                                                                    <span className="absolute -inset-1 border border-blue-400/30 rounded-xl animate-ping opacity-75"></span>
+
+                                                                                )}
+
+                                                                            </div>
+
+                                                                            <span className="bg-gray-950 border border-gray-800 text-[9px] px-1 rounded-md text-gray-400 mt-1 max-w-[80px] truncate block group-hover:max-w-none shadow">
+                                                                                {exhibit.name}
+                                                                            </span>
+
+                                                                        </button>
+                                                                    );
+                                                                }
+                                                            )}
+
+                                                        </div>
+
+                                                    </div>
+
+
+                                                    {/* AI CARD */}
+
+                                                    <div className="bg-gray-950 p-3 rounded-xl border border-gray-900 mb-2">
+
+                                                        <div className="flex items-center gap-1.5 text-[11px] text-blue-400 font-bold uppercase mb-1">
+
+                                                            <Icons.Cpu />
+
+                                                            AI Personalization Suggestion
+
+                                                        </div>
+
+                                                        <p className="text-xs text-gray-300">
+
+                                                            {visitedHistory.length === 0
+
+                                                                ? `I recommend heading north-west towards the "${currentTheme.exhibits[0].name}" pin. Tap the exhibit node on the radar map to approach it.`
+
+                                                                : visitedHistory.length < currentTheme.exhibits.length
+
+                                                                    ? `Dynamic assessment indicates fast problem-solving. Proceed to "${currentTheme.exhibits.find(ex => !visitedHistory.includes(ex.id))?.name}".`
+
+                                                                    : 'Quest successfully completed! Analyze your telemetry metrics on the Cloud dashboard.'
+                                                            }
+
+                                                        </p>
+
+                                                    </div>
+
+                                                </div>
+
+                                            )}
+
+
+                                            {/* AR */}
+
+                                            {activeTab === 'ar' && (
+
+                                                <div className="flex flex-col h-full justify-between">
+
+                                                    <div>
+
+                                                        <div className="flex justify-between items-center mb-2">
+
+                                                            <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
+
+                                                                <Icons.Camera />
+
+                                                                Interactive AR Challenge
+
+                                                            </h3>
+
+                                                            {detectedBeacon && (
+
+                                                                <span className="text-[10px] bg-blue-900 border border-blue-600 text-blue-200 px-2 py-0.5 rounded font-mono font-bold animate-pulse">
+
+                                                                    RSSI: {scannedIntensity}%
+
+                                                                </span>
+
+                                                            )}
+
+                                                        </div>
+
+
+                                                        {detectedBeacon ? (
+
+                                                            <div className="bg-gray-950 border border-gray-800 p-3 rounded-xl">
+
+                                                                <div className="flex items-center gap-2 mb-2 bg-gray-900 p-2 rounded-lg border border-gray-800">
+
+                                                                    <span className="text-xl">
+                                                                        {detectedBeacon.icon}
+                                                                    </span>
+
+                                                                    <div>
+
+                                                                        <p className="text-xs text-gray-400">
+                                                                            CURRENT TARGET
+                                                                        </p>
+
+                                                                        <p className="text-sm font-bold text-white">
+                                                                            {detectedBeacon.name}
+                                                                        </p>
+
+                                                                    </div>
+
+                                                                </div>
+
+
+                                                                {/* CAMERA */}
+
+                                                                <div className="relative w-full aspect-[4/3] bg-gray-900 rounded-lg overflow-hidden border border-gray-800 flex flex-col justify-between p-3">
+
+
+                                                                    <div className="absolute top-2 left-2 w-3 h-3 border-t-2 border-l-2 border-blue-500"></div>
+
+                                                                    <div className="absolute top-2 right-2 w-3 h-3 border-t-2 border-r-2 border-blue-500"></div>
+
+                                                                    <div className="absolute bottom-2 left-2 w-3 h-3 border-b-2 border-l-2 border-blue-500"></div>
+
+                                                                    <div className="absolute bottom-2 right-2 w-3 h-3 border-b-2 border-r-2 border-blue-500"></div>
+
+
+                                                                    <div className="text-center z-10">
+
+                                                                        <span className="bg-black/60 backdrop-blur px-2 py-0.5 rounded text-[10px] text-blue-300 border border-blue-800/40">
+                                                                            CAMERA FEED FEEDBACK
+                                                                        </span>
+
+                                                                    </div>
+
+
+                                                                    <div className="flex-1 flex items-center justify-center my-2 relative">
+
+
+                                                                        {/* EGYPT */}
+
+                                                                        {currentTheme.id === 'egypt' && (
+
+                                                                            <div className="text-center w-full">
+
+                                                                                <p className="text-[11px] text-gray-300 mb-2">
+                                                                                    Tap the sacred symbol of <strong>Ra</strong> (The Sun) to power the obelisk:
+                                                                                </p>
+
+                                                                                <div className="grid grid-cols-3 gap-2 px-6">
+
+                                                                                    {[
+
+                                                                                        {
+                                                                                            id: 'water',
+                                                                                            glyph: '💧',
+                                                                                            desc: 'Water'
+                                                                                        },
+
+                                                                                        {
+                                                                                            id: 'sun',
+                                                                                            glyph: '☀️',
+                                                                                            desc: 'Sun'
+                                                                                        },
+
+                                                                                        {
+                                                                                            id: 'eye',
+                                                                                            glyph: '👁️',
+                                                                                            desc: 'Eye'
+                                                                                        }
+
+                                                                                    ].map(item => (
+
+                                                                                        <button
+                                                                                            key={item.id}
+                                                                                            onClick={() =>
+                                                                                                setEgyptSelectedGlyph(
+                                                                                                    item.id
+                                                                                                )
+                                                                                            }
+                                                                                            className={`p-2 bg-amber-950/40 border rounded-lg transition-all ${
+                                                                                                egyptSelectedGlyph === item.id
+                                                                                                    ? 'border-amber-400 bg-amber-900/60 scale-105'
+                                                                                                    : 'border-amber-800 hover:border-amber-600'
+                                                                                            }`}
+                                                                                        >
+
+                                                                                            <span className="text-2xl block text-amber-300 font-mono">
+                                                                                                {item.glyph}
+                                                                                            </span>
+
+                                                                                            <span className="text-[9px] text-gray-400">
+                                                                                                {item.desc}
+                                                                                            </span>
+
+                                                                                        </button>
+
+                                                                                    ))}
+
+                                                                                </div>
+
+                                                                            </div>
+
+                                                                        )}
+
+
+                                                                        {/* SPACE */}
+
+                                                                        {currentTheme.id === 'space' && (
+
+                                                                            <div className="w-full px-4 text-center">
+
+                                                                                <p className="text-[11px] text-gray-300 mb-2">
+                                                                                    Adjust trajectory parameters to match target orbit (80-90% optimal):
+                                                                                </p>
+
+
+                                                                                <div className="relative h-20 bg-gray-950 rounded border border-gray-800 flex items-center justify-center overflow-hidden mb-3">
+
+                                                                                    <div className="absolute top-0 bottom-0 left-[80%] right-[10%] bg-emerald-500/20 border-l border-r border-emerald-500/40"></div>
+
+
+                                                                                    <div
+                                                                                        style={{
+                                                                                            left: `${spaceSliderVal}%`
+                                                                                        }}
+                                                                                        className="absolute transition-all duration-100 ease-out flex flex-col items-center"
+                                                                                    >
+
+                                                                                        <span className="text-xl">
+                                                                                            🛰️
+                                                                                        </span>
+
+                                                                                        <span className="text-[9px] text-blue-400 font-mono">
+                                                                                            {spaceSliderVal}%
+                                                                                        </span>
+
+                                                                                    </div>
+
+                                                                                </div>
+
+
+                                                                                <input
+                                                                                    type="range"
+                                                                                    min="0"
+                                                                                    max="100"
+                                                                                    value={spaceSliderVal}
+                                                                                    onChange={e =>
+                                                                                        setSpaceSliderVal(
+                                                                                            parseInt(
+                                                                                                e.target.value
+                                                                                            )
+                                                                                        )
+                                                                                    }
+                                                                                    className="w-full accent-blue-500 cursor-pointer"
+                                                                                />
+
+                                                                            </div>
+
+                                                                        )}
+
+
+                                                                        {/* ART */}
+
+                                                                        {currentTheme.id === 'art' && (
+
+                                                                            <div className="flex flex-col items-center justify-center w-full">
+
+                                                                                <p className="text-[10px] text-gray-300 mb-1">
+                                                                                    Click & Drag mouse over canvas to sweep away dynamic dust layers:
+                                                                                </p>
+
+
+                                                                                <div className="relative border border-gray-700 rounded overflow-hidden">
+
+                                                                                    <div className="absolute inset-0 flex items-center justify-center bg-purple-950/20">
+
+                                                                                        <div className="text-center text-xs p-2">
+
+                                                                                            <span className="text-3xl block">
+                                                                                                🖼️
+                                                                                            </span>
+
+                                                                                            <span className="text-purple-300 font-bold">
+                                                                                                Da Vinci Signature Cleared
+                                                                                            </span>
+
+                                                                                        </div>
+
+                                                                                    </div>
+
+
+                                                                                    <canvas
+                                                                                        ref={canvasRef}
+                                                                                        width={240}
+                                                                                        height={120}
+                                                                                        className="relative z-10 cursor-crosshair block"
+                                                                                        onMouseDown={() =>
+                                                                                            setIsDrawingBrush(true)
+                                                                                        }
+                                                                                        onMouseUp={() =>
+                                                                                            setIsDrawingBrush(false)
+                                                                                        }
+                                                                                        onMouseLeave={() =>
+                                                                                            setIsDrawingBrush(false)
+                                                                                        }
+                                                                                        onMouseMove={
+                                                                                            handleCanvasInteraction
+                                                                                        }
+                                                                                        onTouchStart={() =>
+                                                                                            setIsDrawingBrush(true)
+                                                                                        }
+                                                                                        onTouchEnd={() =>
+                                                                                            setIsDrawingBrush(false)
+                                                                                        }
+                                                                                        onTouchMove={
+                                                                                            handleCanvasInteraction
+                                                                                        }
+                                                                                    />
+
+                                                                                </div>
+
+
+                                                                                <p className="text-[10px] text-purple-400 font-mono mt-1">
+                                                                                    Clearing Progress: {Math.round(brushClearingPercent)}%
+                                                                                </p>
+
+                                                                            </div>
+
+                                                                        )}
+
+                                                                    </div>
+
+
+                                                                    {/* COMPLETE BUTTON */}
+
+                                                                    <div className="z-10 flex gap-2">
+
+                                                                        {(
+                                                                            (
+                                                                                currentTheme.id === 'egypt' &&
+                                                                                egyptSelectedGlyph === 'sun'
+                                                                            ) ||
+
+                                                                            (
+                                                                                currentTheme.id === 'space' &&
+                                                                                spaceSliderVal >= 80 &&
+                                                                                spaceSliderVal <= 90
+                                                                            ) ||
+
+                                                                            (
+                                                                                currentTheme.id === 'art' &&
+                                                                                brushClearingPercent >= 60
+                                                                            )
+                                                                        ) ? (
+
+                                                                            <button
+                                                                                onClick={
+                                                                                    handleCompleteARChallenge
+                                                                                }
+                                                                                className="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2 rounded-lg transition"
+                                                                            >
+                                                                                Lock Coordinates & Sync XP
+                                                                            </button>
+
+                                                                        ) : (
+
+                                                                            <div className="w-full text-center py-2 bg-gray-950/90 text-[10px] text-gray-400 border border-gray-800 rounded-lg font-mono">
+                                                                                SOLVE THE PUZZLE OVERLAY
+                                                                            </div>
+
+                                                                        )}
+
+                                                                    </div>
+
+                                                                </div>
+
+                                                            </div>
+
+                                                        ) : (
+
+                                                            <div className="bg-gray-950 border border-gray-800 p-8 rounded-xl text-center flex flex-col items-center justify-center min-h-[250px]">
+
+                                                                <span className="text-4xl mb-3 animate-bounce">
+                                                                    📡
+                                                                </span>
+
+                                                                <h4 className="text-sm font-bold text-white mb-1">
+                                                                    Scanning for Beacon Fields...
+                                                                </h4>
+
+                                                                <p className="text-xs text-gray-400 max-w-[200px] mb-4">
+                                                                    Please walk through the physical space or click an exhibit on the Live GPS map (Radar tab).
+                                                                </p>
+
+                                                            </div>
+
+                                                        )}
+
+                                                    </div>
+
+                                                </div>
+
+                                            )}
+
+
+                                            {/* AI CHAT */}
+
+                                            {activeTab === 'ai-chat' && (
+
+                                                <div className="flex flex-col h-full justify-between">
+
+                                                    <div>
+
+                                                        <h3 className="text-sm font-bold text-white flex items-center gap-1.5 mb-2">
+
+                                                            <Icons.Cpu />
+
+                                                            AI Companion Chat
+
+                                                        </h3>
+
+                                                        <p className="text-xs text-gray-400 mb-3">
+                                                            Ask about exhibits, quest milestones, or request tailored museum paths based on your real engagement telemetry.
+                                                        </p>
+
+                                                    </div>
+
+
+                                                    <div className="flex-1 bg-gray-950 border border-gray-900 rounded-xl p-3 h-52 overflow-y-auto mb-3 flex flex-col gap-2.5">
+
+                                                        {aiMessages.map(
+                                                            (msg, idx) => (
+
+                                                                <div
+                                                                    key={idx}
+                                                                    className={`max-w-[85%] p-2.5 rounded-xl text-xs ${
+                                                                        msg.sender === 'AI Docent'
+                                                                            ? 'bg-blue-950/50 border border-blue-900/50 text-blue-200 self-start'
+                                                                            : 'bg-gray-900 border border-gray-800 text-gray-300 self-end'
+                                                                    }`}
+                                                                >
+
+                                                                    <p className="font-bold text-[9px] text-gray-400 mb-0.5">
+                                                                        {msg.sender}
+                                                                    </p>
+
+                                                                    <p className="leading-relaxed">
+                                                                        {msg.text}
+                                                                    </p>
+
+                                                                </div>
+
+                                                            )
+                                                        )}
+
+
+                                                        {isAiThinking && (
+
+                                                            <div className="bg-blue-950/30 border border-blue-900/30 p-2 rounded-xl text-xs text-blue-400 self-start animate-pulse">
+                                                                AI Companion processing metrics...
+                                                            </div>
+
+                                                        )}
+
+                                                    </div>
+
+
+                                                    <form
+                                                        onSubmit={handleSendMessage}
+                                                        className="flex gap-2 mb-2"
+                                                    >
+
+                                                        <input
+                                                            type="text"
+                                                            value={userInput}
+                                                            onChange={e =>
+                                                                setUserInput(
+                                                                    e.target.value
+                                                                )
+                                                            }
+                                                            placeholder="Ask a question..."
+                                                            className="flex-1 bg-gray-900 border border-gray-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
+                                                        />
+
+                                                        <button
+                                                            type="submit"
+                                                            className="bg-blue-600 hover:bg-blue-500 text-white px-3 py-2 rounded-lg text-xs font-bold transition"
+                                                        >
+                                                            Send
+                                                        </button>
+
+                                                    </form>
+
+                                                </div>
+
+                                            )}
+
+
+                                            {/* BADGES */}
+
+                                            {activeTab === 'badges' && (
+
+                                                <div className="flex flex-col h-full justify-between">
+
+                                                    <div>
+
+                                                        <h3 className="text-sm font-bold text-white flex items-center gap-1.5 mb-1">
+
+                                                            <Icons.Award />
+
+                                                            Quest Rewards Wallet
+
+                                                        </h3>
+
+                                                        <p className="text-xs text-gray-400 mb-4">
+                                                            Complete physical AR challenges to mint and lock these unique digital badges.
+                                                        </p>
+
+
+                                                        <div className="grid grid-cols-2 gap-3 mb-4">
+
+                                                            {currentTheme.badges.map(
+                                                                (badge, idx) => {
+
+                                                                    const isUnlocked =
+                                                                        unlockedBadges.includes(
+                                                                            badge
+                                                                        );
+
+                                                                    return (
+
+                                                                        <div
+                                                                            key={idx}
+                                                                            className={`p-3 rounded-xl border text-center transition duration-300 ${
+                                                                                isUnlocked
+                                                                                    ? 'bg-emerald-950/40 border-emerald-500 text-emerald-300 shadow'
+                                                                                    : 'bg-gray-950 border-gray-900 text-gray-600'
+                                                                            }`}
+                                                                        >
+
+                                                                            <div
+                                                                                className={`text-3xl mb-1 ${
+                                                                                    isUnlocked
+                                                                                        ? 'grayscale-0'
+                                                                                        : 'grayscale opacity-30'
+                                                                                }`}
+                                                                            >
+                                                                                {badge.split(' ').pop()}
+                                                                            </div>
+
+                                                                            <p className="text-[11px] font-bold truncate">
+                                                                                {badge.replace(
+                                                                                    / [^ ]+$/,
+                                                                                    ''
+                                                                                )}
+                                                                            </p>
+
+                                                                            <span className="text-[9px] block uppercase font-mono mt-1">
+                                                                                {isUnlocked
+                                                                                    ? '🏆 MINTED'
+                                                                                    : '🔒 LOCKED'}
+                                                                            </span>
+
+                                                                        </div>
+
+                                                                    );
+                                                                }
+                                                            )}
+
+                                                        </div>
+
+                                                    </div>
+
+
+                                                    <div className="bg-gray-950 p-3 rounded-xl border border-gray-900 text-center mb-2">
+
+                                                        <span className="text-xs text-amber-400 font-bold">
+                                                            🏆 Global Progression Score
+                                                        </span>
+
+                                                        <div className="w-full bg-gray-900 h-2 rounded-full overflow-hidden mt-1.5">
+
+                                                            <div
+                                                                style={{
+                                                                    width: `${
+                                                                        (
+                                                                            visitedHistory.length /
+                                                                            currentTheme.exhibits.length
+                                                                        ) * 100
+                                                                    }%`
+                                                                }}
+                                                                className="h-full bg-amber-500 transition-all duration-300"
+                                                            ></div>
+
+                                                        </div>
+
+                                                        <span className="text-[10px] text-gray-400 block mt-1">
+                                                            Cleared {visitedHistory.length} of {currentTheme.exhibits.length} exhibits
+                                                        </span>
+
+                                                    </div>
+
+                                                </div>
+
+                                            )}
+
+                                        </div>
+
+
+                                        {/* NAVIGATION */}
+
+                                        <nav className="bg-gray-950 border-t border-gray-900 p-2 flex justify-around items-center shrink-0">
+
+                                            {[
+                                                {
+                                                    id: 'radar',
+                                                    label: 'Radar',
+                                                    icon: <Icons.Map />
+                                                },
+                                                {
+                                                    id: 'ar',
+                                                    label: 'AR Quest',
+                                                    icon: <Icons.Camera />
+                                                },
+                                                {
+                                                    id: 'ai-chat',
+                                                    label: 'AI Guide',
+                                                    icon: <Icons.Cpu />
+                                                },
+                                                {
+                                                    id: 'badges',
+                                                    label: 'Badges',
+                                                    icon: <Icons.Award />
+                                                }
+                                            ].map(tab => (
+
+                                                <button
+                                                    key={tab.id}
+                                                    onClick={() =>
+                                                        setActiveTab(
+                                                            tab.id
+                                                        )
+                                                    }
+                                                    className={`flex flex-col items-center p-1.5 rounded-lg transition-colors ${
+                                                        activeTab === tab.id
+                                                            ? 'text-blue-500 bg-blue-950/30 font-bold'
+                                                            : 'text-gray-500 hover:text-gray-300'
+                                                    }`}
+                                                >
+
+                                                    {tab.icon}
+
+                                                    <span className="text-[9px] mt-1">
+                                                        {tab.label}
+                                                    </span>
+
+                                                </button>
+
+                                            ))}
+
+                                        </nav>
+
+                                    </div>
+
+                                )}
+
+                            </div>
+
+                        </div>
+
+
+                        {/* ADMIN DASHBOARD */}
+
+                        <div
+                            className={`lg:col-span-7 flex flex-col gap-6 ${
+                                viewMode === 'mobile-only'
+                                    ? 'hidden'
+                                    : 'block'
+                            }`}
+                        >
+
+
+                            {/* METRICS */}
+
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+
+
+                                <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 shadow-xl">
+
+                                    <div className="flex justify-between items-center text-xs text-gray-400 uppercase font-semibold">
+
+                                        Active Nodes
+
+                                        <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+
+                                    </div>
+
+                                    <p className="text-2xl font-black text-white mt-1">
+                                        9 / 9
+                                    </p>
+
+                                    <span className="text-[10px] text-emerald-400">
+                                        BLE Mesh Grid stable
+                                    </span>
+
+                                </div>
+
+
+                                <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 shadow-xl">
+
+                                    <div className="text-xs text-gray-400 uppercase font-semibold">
+                                        Quest Traffic
+                                    </div>
+
+                                    <p className="text-2xl font-black text-blue-400 mt-1">
+                                        3,498
+                                    </p>
+
+                                    <span className="text-[10px] text-gray-400">
+                                        Across 3 dynamic tracks
+                                    </span>
+
+                                </div>
+
+
+                                <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 shadow-xl">
+
+                                    <div className="text-xs text-gray-400 uppercase font-semibold">
+                                        Avg Engagement
+                                    </div>
+
+                                    <p className="text-2xl font-black text-purple-400 mt-1">
+                                        42.5m
+                                    </p>
+
+                                    <span className="text-[10px] text-purple-400">
+                                        Increase of +18% vs static
+                                    </span>
+
+                                </div>
+
+
+                                <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 shadow-xl">
+
+                                    <div className="text-xs text-gray-400 uppercase font-semibold">
+                                        Live Quest State
+                                    </div>
+
+                                    <p className="text-xl font-bold text-amber-500 mt-1.5 truncate">
+
+                                        {currentTheme
+                                            ? currentTheme.title
+                                            : 'No active session'}
+
+                                    </p>
+
+                                    <span className="text-[10px] text-gray-400">
+                                        Current guest profile tracking
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+
+                            {/* ANALYTICS */}
+
+                            <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+
+
+                                {/* HEATMAP */}
+
+                                <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 shadow-xl md:col-span-7 flex flex-col justify-between">
+
+                                    <div>
+
+                                        <h3 className="text-sm font-bold text-white mb-1 flex items-center gap-1.5">
+                                            🌐 Spatial Heatmap & Beacon Network Telemetry
+                                        </h3>
+
+                                        <p className="text-xs text-gray-400 mb-3">
+                                            Live density metrics derived from visitor's real-time proximity triggers.
+                                        </p>
+
+
+                                        <div className="relative w-full aspect-[16/10] bg-gray-950 border border-gray-800 rounded-lg overflow-hidden flex items-center justify-center">
+
+                                            <div className="absolute inset-4 border border-dashed border-gray-800/40 grid grid-cols-4 grid-rows-3 pointer-events-none"></div>
+
+                                            <div className="absolute w-24 h-24 bg-amber-500/20 rounded-full blur-2xl top-[10%] left-[20%] animate-pulse"></div>
+
+                                            <div className="absolute w-32 h-32 bg-blue-500/20 rounded-full blur-2xl bottom-[15%] right-[20%] animate-pulse"></div>
+
+                                            <div className="absolute w-20 h-20 bg-purple-500/10 rounded-full blur-2xl top-[40%] left-[50%]"></div>
+
+
+                                            {[
+                                                {
+                                                    name: 'Ancient Egypt Wing',
+                                                    x: '25%',
+                                                    y: '25%',
+                                                    active: currentTheme?.id === 'egypt',
+                                                    color: 'bg-amber-500'
+                                                },
+                                                {
+                                                    name: 'Deep Space Wing',
+                                                    x: '75%',
+                                                    y: '50%',
+                                                    active: currentTheme?.id === 'space',
+                                                    color: 'bg-blue-500'
+                                                },
+                                                {
+                                                    name: 'Classic Art Gallery',
+                                                    x: '35%',
+                                                    y: '75%',
+                                                    active: currentTheme?.id === 'art',
+                                                    color: 'bg-purple-500'
+                                                }
+                                            ].map(
+                                                (node, i) => (
+
+                                                    <div
+                                                        key={i}
+                                                        style={{
+                                                            left: node.x,
+                                                            top: node.y
+                                                        }}
+                                                        className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-2 bg-gray-900/90 border border-gray-800 px-2 py-1 rounded-md shadow"
+                                                    >
+
+                                                        <span
+                                                            className={`w-2.5 h-2.5 rounded-full ${
+                                                                node.color
+                                                            } ${
+                                                                node.active
+                                                                    ? 'animate-ping'
+                                                                    : 'opacity-70'
+                                                            }`}
+                                                        ></span>
+
+                                                        <span className="text-[10px] font-bold text-white">
+                                                            {node.name}
+                                                        </span>
+
+                                                    </div>
+
+                                                )
+                                            )}
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <div className="flex justify-between items-center text-xs text-gray-400 mt-3 pt-3 border-t border-gray-800">
+
+                                        <span>
+                                            Legend:
+                                        </span>
+
+                                        <div className="flex gap-3">
+
+                                            <span className="flex items-center gap-1">
+                                                <span className="w-2 h-2 rounded-full bg-amber-500"></span>
+                                                Egypt
+                                            </span>
+
+                                            <span className="flex items-center gap-1">
+                                                <span className="w-2 h-2 rounded-full bg-blue-500"></span>
+                                                Space
+                                            </span>
+
+                                            <span className="flex items-center gap-1">
+                                                <span className="w-2 h-2 rounded-full bg-purple-500"></span>
+                                                Renaissance
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                {/* POPULARITY */}
+
+                                <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 shadow-xl md:col-span-5 flex flex-col justify-between">
+
+                                    <div>
+
+                                        <h3 className="text-sm font-bold text-white mb-1">
+                                            📊 Theme Popularity Metrics
+                                        </h3>
+
+                                        <p className="text-xs text-gray-400 mb-4">
+                                            Real-time selection weight across checking kiosks.
+                                        </p>
+
+
+                                        <div className="space-y-4">
+
+                                            {[
+                                                {
+                                                    name: '🏺 Ancient Civilizations',
+                                                    count: 1482,
+                                                    percent: 42,
+                                                    color: 'bg-amber-500'
+                                                },
+                                                {
+                                                    name: '🚀 Sci-Fi Deep Space',
+                                                    count: 1240,
+                                                    percent: 35,
+                                                    color: 'bg-blue-500'
+                                                },
+                                                {
+                                                    name: '🎨 Renaissance Art',
+                                                    count: 776,
+                                                    percent: 23,
+                                                    color: 'bg-purple-500'
+                                                }
+                                            ].map(
+                                                (theme, i) => (
+
+                                                    <div key={i}>
+
+                                                        <div className="flex justify-between text-xs mb-1">
+
+                                                            <span className="font-semibold text-gray-300">
+                                                                {theme.name}
+                                                            </span>
+
+                                                            <span className="text-gray-400 font-mono">
+                                                                {theme.count} ({theme.percent}%)
+                                                            </span>
+
+                                                        </div>
+
+                                                        <div className="w-full bg-gray-950 h-2.5 rounded-full overflow-hidden border border-gray-900">
+
+                                                            <div
+                                                                style={{
+                                                                    width: `${theme.percent}%`
+                                                                }}
+                                                                className={`h-full ${theme.color} transition-all duration-500`}
+                                                            ></div>
+
+                                                        </div>
+
+                                                    </div>
+
+                                                )
+                                            )}
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <div className="bg-gray-950 p-3 rounded-lg border border-gray-800 text-xs mt-4">
+
+                                        <p className="font-bold text-white mb-1">
+                                            💡 Optimization Advice
+                                        </p>
+
+                                        <p className="text-gray-400 leading-normal">
+                                            Fine Art Mystery has slightly lower enrollment. Consider prompting the AI Guide to suggest the Da Vinci track when guests near the classical collection gateway.
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            {/* LOG */}
+
+                            <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 shadow-xl flex-1 flex flex-col">
+
+                                <h3 className="text-sm font-bold text-white mb-1 flex items-center gap-2">
+                                    ☁️ Cloud Real-time Transaction Log
+                                </h3>
+
+                                <p className="text-xs text-gray-400 mb-3">
+                                    Live events pushed directly from museum networks.
+                                </p>
+
+
+                                <div className="flex-1 bg-gray-950 border border-gray-800 rounded-lg p-3 font-mono text-[11px] h-44 overflow-y-auto flex flex-col gap-2">
+
+                                    {adminLogs.map(
+                                        log => (
+
+                                            <div
+                                                key={log.id}
+                                                className="flex items-start gap-2.5 leading-relaxed text-gray-300"
+                                            >
+
+                                                <span className="text-gray-500 shrink-0">
+                                                    [{log.time}]
+                                                </span>
+
+
+                                                {log.type === 'beacon' && (
+                                                    <span className="text-blue-400 shrink-0 font-bold">
+                                                        [BEACON]
+                                                    </span>
+                                                )}
+
+                                                {log.type === 'ai' && (
+                                                    <span className="text-purple-400 shrink-0 font-bold">
+                                                        [AI_ENG]
+                                                    </span>
+                                                )}
+
+                                                {log.type === 'user' && (
+                                                    <span className="text-emerald-400 shrink-0 font-bold">
+                                                        [VISITOR]
+                                                    </span>
+                                                )}
+
+                                                {log.type === 'badge' && (
+                                                    <span className="text-amber-500 shrink-0 font-bold">
+                                                        [REWARD]
+                                                    </span>
+                                                )}
+
+                                                {log.type === 'warn' && (
+                                                    <span className="text-red-400 shrink-0 font-bold">
+                                                        [WARN]
+                                                    </span>
+                                                )}
+
+                                                {log.type === 'info' && (
+                                                    <span className="text-gray-400 shrink-0 font-bold">
+                                                        [SYSTEM]
+                                                    </span>
+                                                )}
+
+                                                <span>
+                                                    {log.text}
+                                                </span>
+
+                                            </div>
+
+                                        )
+                                    )}
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    {/* FOOTER */}
+
+                    <footer className="text-center text-xs text-gray-500 mt-8 py-4 border-t border-gray-900">
+
+                        <p>
+                            Smart Museum Platform • Designed for Touchless BLE Beacons, AR Camera APIs, and Neural Content Tailoring Engine.
+                        </p>
+
+                        <p className="mt-1">
+                            © 2026 Museum System Integrators Inc. All rights reserved.
+                        </p>
+
+                    </footer>
+
+                </div>
+            );
+        }
+
+
+        /*
+        ==========================================
+        START REACT APPLICATION
+        ==========================================
+        */
+
+        const root =
+            ReactDOM.createRoot(
+                document.getElementById('root')
+            );
+
+        root.render(
+            <App />
+        );
+
+    </script>
+
+</body>
+</html>
